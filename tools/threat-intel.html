@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threat Intel Aggregator - Cybersecurity News</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2333;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--green:#3fb950;--red:#f85149;--yellow:#d29922;--blue:#58a6ff;--purple:#bc8cff;--orange:#f0883e;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;padding:2rem;}
+.back{color:var(--text2);text-decoration:none;font-size:0.85rem;}.back:hover{color:var(--blue);}
+.header{text-align:center;padding:1.5rem 0;}
+.header h1{font-size:1.8rem;}
+.header .sub{color:var(--text2);font-size:0.95rem;}
+.disclaimer{background:rgba(210,153,34,0.08);border:1px solid rgba(210,153,34,0.25);border-radius:8px;padding:0.7rem;margin-bottom:1.5rem;font-size:0.75rem;color:var(--yellow);text-align:center;}
+.controls{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem;}
+.controls-row{display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;}
+.controls label{color:var(--text2);font-size:0.85rem;}
+.controls select,.controls input{background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.85rem;padding:0.5rem 0.75rem;outline:none;}
+.controls select:focus,.controls input:focus{border-color:var(--blue);}
+.controls input{flex:1;min-width:200px;}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:0.5rem 1.5rem;font-size:0.9rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.btn:hover{opacity:0.9;}.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center;}
+.stat-value{font-size:1.8rem;font-weight:700;}
+.stat-label{color:var(--text2);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;}
+.feed-status{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;font-size:0.8rem;color:var(--text2);}
+.feed-status .ok{color:var(--green);}.feed-status .fail{color:var(--red);}
+.article-list{display:flex;flex-direction:column;gap:0.75rem;}
+.article{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;transition:border-color 0.2s;}
+.article:hover{border-color:var(--blue);}
+.article-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:0.4rem;}
+.article h3{font-size:1rem;line-height:1.4;}
+.article h3 a{color:var(--text);text-decoration:none;}.article h3 a:hover{color:var(--blue);}
+.article .meta{color:var(--text2);font-size:0.75rem;margin-bottom:0.4rem;}
+.article .summary{color:var(--text2);font-size:0.85rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.badge{display:inline-block;padding:0.1rem 0.45rem;border-radius:10px;font-size:0.7rem;margin-right:0.3rem;background:var(--bg2);border:1px solid var(--border);}
+.sev-critical{background:rgba(248,81,73,0.2);border-color:rgba(248,81,73,0.4);color:var(--red);}
+.sev-high{background:rgba(240,136,62,0.2);border-color:rgba(240,136,62,0.4);color:var(--orange);}
+.sev-medium{background:rgba(210,153,34,0.2);border-color:rgba(210,153,34,0.4);color:var(--yellow);}
+.sev-low{background:rgba(63,185,80,0.15);border-color:rgba(63,185,80,0.3);color:var(--green);}
+.cat-badge{background:rgba(188,140,255,0.15);border-color:rgba(188,140,255,0.3);color:var(--purple);}
+.cve-badge{background:rgba(88,166,255,0.15);border-color:rgba(88,166,255,0.3);color:var(--blue);}
+.progress{margin:1.5rem 0;text-align:center;color:var(--text2);}
+.progress-bar{width:100%;height:4px;background:var(--bg2);border-radius:2px;margin-top:0.5rem;overflow:hidden;}
+.progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width 0.3s;}
+.export-actions{display:flex;gap:0.75rem;justify-content:center;margin:1.5rem 0;}
+.btn-export{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0.5rem 1.2rem;font-size:0.85rem;cursor:pointer;}.btn-export:hover{border-color:var(--blue);}
+.no-results{text-align:center;color:var(--text2);padding:3rem;font-size:1rem;}
+.footer{text-align:center;color:var(--text2);font-size:0.75rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
+.error-banner{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:8px;padding:0.8rem;color:var(--red);font-size:0.9rem;margin-bottom:1rem;}
+@media(max-width:640px){.container{padding:1rem;}.stats{grid-template-columns:repeat(2,1fr);}.controls-row{flex-direction:column;}.btn{width:100%;text-align:center;}}
+</style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="back">&larr; All Tools</a>
+    <div class="header">
+        <h1>Threat Intel Aggregator</h1>
+        <p class="sub">Cybersecurity News &amp; Vulnerability Monitoring</p>
+    </div>
+    <div class="disclaimer">Aggregates publicly available RSS feeds from cybersecurity news sources. No authentication required.</div>
+
+    <div class="controls">
+        <div class="controls-row">
+            <label for="filterCat">Category:</label>
+            <select id="filterCat">
+                <option value="all">All Categories</option>
+                <option value="vulnerability">Vulnerability</option>
+                <option value="malware">Malware</option>
+                <option value="ransomware">Ransomware</option>
+                <option value="apt">APT / Nation-State</option>
+                <option value="data_breach">Data Breach</option>
+                <option value="phishing">Phishing</option>
+                <option value="policy">Policy / Regulation</option>
+                <option value="general">General</option>
+            </select>
+            <label for="filterSev">Severity:</label>
+            <select id="filterSev">
+                <option value="all">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="Search keywords...">
+            <button class="btn" id="fetchBtn" onclick="fetchFeeds()">Fetch Feeds</button>
+        </div>
+    </div>
+
+    <div id="progressArea" style="display:none;" class="progress">
+        <span id="progressText">Fetching feeds...</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div id="error" class="error-banner" style="display:none;"></div>
+    <div id="results" style="display:none;"></div>
+
+    <div class="footer">
+        <p>Threat Intel Aggregator &mdash; <a href="https://github.com/havamal-65/Cybersecurity-Projects/tree/main/News%20Aggregator%20for%20Threat%20Intel">Full Python version on GitHub</a></p>
+    </div>
+</div>
+
+<script>
+// RSS feeds - using rss2json.com as a CORS proxy for RSS feeds
+const RSS2JSON = 'https://api.rss2json.com/v1/api.json?rss_url=';
+
+const FEEDS = [
+    { name: 'CISA Alerts', url: 'https://www.cisa.gov/cybersecurity-advisories/all.xml', category: 'vulnerability' },
+    { name: 'The Hacker News', url: 'https://feeds.feedburner.com/TheHackersNews', category: 'general' },
+    { name: 'BleepingComputer', url: 'https://www.bleepingcomputer.com/feed/', category: 'general' },
+    { name: 'Krebs on Security', url: 'https://krebsonsecurity.com/feed/', category: 'general' },
+    { name: 'Dark Reading', url: 'https://www.darkreading.com/rss.xml', category: 'general' },
+    { name: 'SecurityWeek', url: 'https://feeds.feedburner.com/securityweek', category: 'general' },
+    { name: 'Threatpost', url: 'https://threatpost.com/feed/', category: 'general' },
+    { name: 'Schneier on Security', url: 'https://www.schneier.com/feed/', category: 'policy' },
+    { name: 'SANS ISC', url: 'https://isc.sans.edu/rssfeed.xml', category: 'vulnerability' },
+    { name: 'US-CERT NCAS', url: 'https://www.cisa.gov/uscert/ncas/current-activity.xml', category: 'vulnerability' },
+    { name: 'Naked Security (Sophos)', url: 'https://nakedsecurity.sophos.com/feed/', category: 'general' },
+    { name: 'Recorded Future', url: 'https://www.recordedfuture.com/feed', category: 'apt' },
+    { name: 'Mandiant Blog', url: 'https://www.mandiant.com/resources/blog/rss.xml', category: 'apt' },
+    { name: 'Microsoft Security', url: 'https://www.microsoft.com/en-us/security/blog/feed/', category: 'vulnerability' },
+    { name: 'Google Project Zero', url: 'https://googleprojectzero.blogspot.com/feeds/posts/default?alt=rss', category: 'vulnerability' },
+    { name: 'CrowdStrike Blog', url: 'https://www.crowdstrike.com/blog/feed/', category: 'apt' },
+    { name: 'Palo Alto Unit 42', url: 'https://unit42.paloaltonetworks.com/feed/', category: 'malware' },
+    { name: 'Cisco Talos', url: 'https://blog.talosintelligence.com/feeds/posts/default?alt=rss', category: 'malware' },
+];
+
+const CATEGORY_KEYWORDS = {
+    vulnerability: ['cve','vulnerability','zero-day','0day','exploit','patch','buffer overflow','rce','remote code execution','sql injection','xss','privilege escalation'],
+    malware: ['malware','trojan','worm','backdoor','rootkit','botnet','payload','dropper','loader','infostealer','keylogger','rat ','remote access'],
+    ransomware: ['ransomware','ransom','lockbit','blackcat','clop','encrypt','decrypt','extortion'],
+    apt: ['apt','nation-state','state-sponsored','threat actor','campaign','espionage','lazarus','fancy bear','cozy bear','sandworm'],
+    data_breach: ['breach','data leak','exposed','stolen data','credential','password dump','dark web','leak','compromised accounts'],
+    phishing: ['phishing','spear-phishing','social engineering','credential harvesting','fake login','impersonation','bec','business email'],
+    policy: ['regulation','compliance','gdpr','nist','policy','framework','standard','legislation','executive order','law'],
+};
+
+const CVE_RE = /CVE-\d{4}-\d{4,}/gi;
+
+let allArticles = [];
+let feedData = null;
+
+function classifyArticle(title, description) {
+    const text = ((title || '') + ' ' + (description || '')).toLowerCase();
+    let bestCat = 'general';
+    let bestScore = 0;
+
+    for (const [cat, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+        let score = 0;
+        keywords.forEach(kw => { if (text.includes(kw)) score++; });
+        if (score > bestScore) { bestScore = score; bestCat = cat; }
+    }
+    return bestCat;
+}
+
+function estimateSeverity(title, description) {
+    const text = ((title || '') + ' ' + (description || '')).toLowerCase();
+    if (/critical|zero-day|0day|actively exploited|emergency|rce|remote code execution/.test(text)) return 'critical';
+    if (/high severity|important|major vulnerability|ransomware|apt|nation-state|data breach/.test(text)) return 'high';
+    if (/moderate|medium|vulnerability|malware|phishing|trojan/.test(text)) return 'medium';
+    return 'low';
+}
+
+function extractCVEs(text) {
+    const matches = (text || '').match(CVE_RE);
+    return matches ? [...new Set(matches.map(c => c.toUpperCase()))] : [];
+}
+
+function stripHTML(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html || '';
+    return tmp.textContent || tmp.innerText || '';
+}
+
+async function fetchFeeds() {
+    const btn = document.getElementById('fetchBtn');
+    btn.disabled = true; btn.textContent = 'Fetching...';
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('progressArea').style.display = 'block';
+
+    allArticles = [];
+    let completed = 0;
+    let feedsOk = 0;
+    let feedsFail = 0;
+
+    const updateProgress = () => {
+        completed++;
+        document.getElementById('progressText').textContent = `Fetching feeds... ${completed}/${FEEDS.length}`;
+        document.getElementById('progressFill').style.width = `${(completed/FEEDS.length)*100}%`;
+    };
+
+    const promises = FEEDS.map(async (feed) => {
+        try {
+            const r = await fetch(RSS2JSON + encodeURIComponent(feed.url), { signal: AbortSignal.timeout(12000) });
+            const d = await r.json();
+            if (d.status === 'ok' && d.items) {
+                feedsOk++;
+                d.items.forEach(item => {
+                    const title = item.title || '';
+                    const desc = stripHTML(item.description || item.content || '');
+                    const category = classifyArticle(title, desc);
+                    const severity = estimateSeverity(title, desc);
+                    const cves = extractCVEs(title + ' ' + desc);
+                    allArticles.push({
+                        title,
+                        link: item.link || '',
+                        published: item.pubDate || '',
+                        source: feed.name,
+                        sourceCat: feed.category,
+                        category,
+                        severity,
+                        cves,
+                        summary: desc.substring(0, 300),
+                    });
+                });
+            } else {
+                feedsFail++;
+            }
+        } catch(e) {
+            feedsFail++;
+        }
+        updateProgress();
+    });
+
+    await Promise.allSettled(promises);
+
+    // Sort by date (newest first)
+    allArticles.sort((a, b) => new Date(b.published) - new Date(a.published));
+
+    // Deduplicate by title similarity
+    const seen = new Set();
+    allArticles = allArticles.filter(a => {
+        const key = a.title.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 50);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+
+    feedData = { timestamp: new Date().toISOString(), feedsOk, feedsFail, totalArticles: allArticles.length };
+
+    renderResults();
+    document.getElementById('progressArea').style.display = 'none';
+    btn.disabled = false; btn.textContent = 'Fetch Feeds';
+}
+
+function getFiltered() {
+    const cat = document.getElementById('filterCat').value;
+    const sev = document.getElementById('filterSev').value;
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    return allArticles.filter(a => {
+        if (cat !== 'all' && a.category !== cat) return false;
+        if (sev !== 'all' && a.severity !== sev) return false;
+        if (search && !(a.title.toLowerCase().includes(search) || a.summary.toLowerCase().includes(search) || a.source.toLowerCase().includes(search))) return false;
+        return true;
+    });
+}
+
+function renderResults() {
+    const el = document.getElementById('results');
+    const filtered = getFiltered();
+    const sevCounts = { critical: 0, high: 0, medium: 0, low: 0 };
+    allArticles.forEach(a => sevCounts[a.severity]++);
+
+    let html = `<div class="stats">
+        <div class="stat-card"><div class="stat-value" style="color:var(--blue)">${allArticles.length}</div><div class="stat-label">Total Articles</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--red)">${sevCounts.critical}</div><div class="stat-label">Critical</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--orange)">${sevCounts.high}</div><div class="stat-label">High</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--green)">${feedData.feedsOk}/${FEEDS.length}</div><div class="stat-label">Feeds OK</div></div>
+    </div>`;
+
+    if (filtered.length === 0) {
+        html += '<div class="no-results">No articles match the current filters.</div>';
+    } else {
+        html += `<div class="article-list">`;
+        const display = filtered.slice(0, 100);
+        display.forEach(a => {
+            const date = a.published ? new Date(a.published).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            html += `<div class="article">
+                <div class="article-header">
+                    <h3><a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3>
+                </div>
+                <div class="meta">
+                    <span class="badge sev-${a.severity}">${a.severity.toUpperCase()}</span>
+                    <span class="badge cat-badge">${esc(formatCat(a.category))}</span>
+                    ${a.cves.map(c => `<span class="badge cve-badge">${esc(c)}</span>`).join('')}
+                    &nbsp;&middot;&nbsp; ${esc(a.source)} &nbsp;&middot;&nbsp; ${esc(date)}
+                </div>
+                <div class="summary">${esc(a.summary)}</div>
+            </div>`;
+        });
+        if (filtered.length > 100) {
+            html += `<div class="no-results">Showing first 100 of ${filtered.length} results. Use filters to narrow down.</div>`;
+        }
+        html += '</div>';
+    }
+
+    html += '<div class="export-actions"><button class="btn-export" onclick="exportJSON()">Export JSON</button></div>';
+
+    el.innerHTML = html;
+    el.style.display = 'block';
+}
+
+function formatCat(cat) {
+    const labels = { vulnerability: 'Vulnerability', malware: 'Malware', ransomware: 'Ransomware', apt: 'APT', data_breach: 'Data Breach', phishing: 'Phishing', policy: 'Policy', general: 'General' };
+    return labels[cat] || cat;
+}
+
+function exportJSON() {
+    const data = { ...feedData, articles: getFiltered() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `threat_intel_${new Date().toISOString().split('T')[0]}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+}
+
+function showError(msg) { const el = document.getElementById('error'); el.textContent = msg; el.style.display = 'block'; }
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+// Live filtering
+document.getElementById('filterCat').addEventListener('change', () => { if (allArticles.length > 0) renderResults(); });
+document.getElementById('filterSev').addEventListener('change', () => { if (allArticles.length > 0) renderResults(); });
+document.getElementById('searchInput').addEventListener('input', () => { if (allArticles.length > 0) renderResults(); });
+</script>
+</body>
+</html>

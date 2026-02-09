@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Profiler - Cross-Platform OSINT</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2333;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--green:#3fb950;--red:#f85149;--yellow:#d29922;--blue:#58a6ff;--purple:#bc8cff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;padding:2rem;}
+.back{color:var(--text2);text-decoration:none;font-size:0.85rem;}.back:hover{color:var(--blue);}
+.header{text-align:center;padding:1.5rem 0;}
+.header h1{font-size:1.8rem;}
+.header .sub{color:var(--text2);font-size:0.95rem;}
+.header .count{color:var(--text2);font-size:0.85rem;margin-top:0.3rem;}.header .count strong{color:var(--blue);}
+.disclaimer{background:rgba(210,153,34,0.08);border:1px solid rgba(210,153,34,0.25);border-radius:8px;padding:0.7rem;margin-bottom:1.5rem;font-size:0.75rem;color:var(--yellow);text-align:center;}
+.search-section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem;}
+.search-row{display:flex;gap:0.75rem;}
+.input-group{flex:1;display:flex;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.input-prefix{padding:0 0.75rem;color:var(--text2);font-size:1.1rem;font-weight:600;border-right:1px solid var(--border);background:rgba(0,0,0,0.2);line-height:42px;}
+.input-group input{flex:1;background:transparent;border:none;color:var(--text);font-size:1rem;padding:0.6rem 0.75rem;outline:none;}
+.input-group input::placeholder{color:var(--text2);}
+.input-group:focus-within{border-color:var(--blue);}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:0 1.5rem;font-size:0.95rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.btn:hover{opacity:0.9;}.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center;}
+.stat-value{font-size:1.8rem;font-weight:700;}
+.stat-label{color:var(--text2);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;}
+.section{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1rem;}
+.section h2{font-size:1.1rem;margin-bottom:0.75rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:0.5rem 0.65rem;text-align:left;border-bottom:1px solid var(--border);font-size:0.85rem;}
+th{color:var(--text2);font-weight:600;text-transform:uppercase;font-size:0.7rem;letter-spacing:0.05em;}
+tr:hover{background:rgba(88,166,255,0.04);}
+a{color:var(--blue);text-decoration:none;}a:hover{text-decoration:underline;}
+.badge{display:inline-block;padding:0.1rem 0.45rem;border-radius:10px;font-size:0.7rem;margin-right:0.3rem;background:var(--bg2);border:1px solid var(--border);}
+.badge-green{background:rgba(63,185,80,0.15);border-color:rgba(63,185,80,0.3);color:var(--green);}
+.badge-purple{background:rgba(188,140,255,0.15);border-color:rgba(188,140,255,0.3);color:var(--purple);}
+.profile-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:0.75rem;}
+.profile-card h3{font-size:1rem;color:var(--blue);margin-bottom:0.5rem;}
+.profile-card .platform-badge{display:inline-block;padding:0.15rem 0.5rem;border-radius:10px;font-size:0.7rem;background:rgba(88,166,255,0.15);border:1px solid rgba(88,166,255,0.3);color:var(--blue);margin-bottom:0.5rem;}
+.profile-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.3rem;font-size:0.85rem;}
+.profile-meta .label{color:var(--text2);}
+.keyword-cloud{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;}
+.keyword{display:inline-block;padding:0.2rem 0.6rem;border-radius:12px;font-size:0.75rem;background:rgba(188,140,255,0.12);border:1px solid rgba(188,140,255,0.25);color:var(--purple);}
+.analysis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;}
+.analysis-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1rem;}
+.analysis-card h4{font-size:0.9rem;color:var(--blue);margin-bottom:0.5rem;}
+.analysis-card ul{list-style:none;font-size:0.85rem;}
+.analysis-card li{padding:0.15rem 0;color:var(--text2);}
+.analysis-card li::before{content:">";margin-right:0.5rem;color:var(--blue);}
+.progress{margin:1.5rem 0;text-align:center;color:var(--text2);}
+.progress-bar{width:100%;height:4px;background:var(--bg2);border-radius:2px;margin-top:0.5rem;overflow:hidden;}
+.progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width 0.3s;}
+.export-actions{display:flex;gap:0.75rem;justify-content:center;margin:1.5rem 0;}
+.btn-export{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:0.5rem 1.2rem;font-size:0.85rem;cursor:pointer;}.btn-export:hover{border-color:var(--blue);}
+.footer{text-align:center;color:var(--text2);font-size:0.75rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
+.error-banner{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:8px;padding:0.8rem;color:var(--red);font-size:0.9rem;margin-bottom:1rem;}
+@media(max-width:640px){.container{padding:1rem;}.stats{grid-template-columns:repeat(2,1fr);}.search-row{flex-direction:column;}.btn{padding:0.6rem;}.analysis-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="back">&larr; All Tools</a>
+    <div class="header">
+        <h1>Social Media Profiler</h1>
+        <p class="sub">Cross-Platform Public Profile Analysis</p>
+        <p class="count">Checking <strong>7</strong> platforms via public APIs with cross-platform analysis</p>
+    </div>
+    <div class="disclaimer">For authorized OSINT investigations only. Uses public APIs (GitHub, GitLab, Reddit, Hacker News, Keybase, Dev.to, Lichess). Only gathers publicly available data.</div>
+
+    <div class="search-section">
+        <div class="search-row">
+            <div class="input-group">
+                <span class="input-prefix">@</span>
+                <input type="text" id="usernameInput" placeholder="Enter username to profile..." maxlength="64" autocomplete="off">
+            </div>
+            <button class="btn" id="scanBtn" onclick="startProfile()">Profile</button>
+        </div>
+    </div>
+
+    <div id="progressArea" style="display:none;" class="progress">
+        <span id="progressText">Gathering profiles...</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div id="error" class="error-banner" style="display:none;"></div>
+    <div id="results" style="display:none;"></div>
+
+    <div class="footer">
+        <p>Social Media Profiler &mdash; <a href="https://github.com/havamal-65/Cybersecurity-Projects/tree/main/Social%20Media%20Profile%20Scraper">Full Python version on GitHub</a></p>
+    </div>
+</div>
+
+<script>
+const PLATFORMS = [
+    {
+        name: 'GitHub', cat: 'Developer',
+        fn: async (u) => {
+            const r = await ft(`https://api.github.com/users/${u}`);
+            if (r.status !== 200) return null;
+            const d = await r.json();
+            return {
+                url: `https://github.com/${u}`,
+                displayName: d.name || '',
+                bio: d.bio || '',
+                location: d.location || '',
+                company: d.company || '',
+                website: d.blog || '',
+                followers: d.followers,
+                following: d.following,
+                repos: d.public_repos,
+                created: d.created_at,
+                avatar: d.avatar_url || '',
+                extra: { hireable: d.hireable, type: d.type }
+            };
+        }
+    },
+    {
+        name: 'GitLab', cat: 'Developer',
+        fn: async (u) => {
+            const r = await ft(`https://gitlab.com/api/v4/users?username=${u}`);
+            if (r.status !== 200) return null;
+            const arr = await r.json();
+            if (arr.length === 0) return null;
+            const d = arr[0];
+            return {
+                url: `https://gitlab.com/${u}`,
+                displayName: d.name || '',
+                bio: d.bio || '',
+                location: d.location || '',
+                website: d.website_url || '',
+                avatar: d.avatar_url || '',
+                created: d.created_at,
+                extra: { state: d.state }
+            };
+        }
+    },
+    {
+        name: 'Reddit', cat: 'Social Media',
+        fn: async (u) => {
+            const r = await ft(`https://www.reddit.com/user/${u}/about.json`, { headers: { 'Accept': 'application/json' }});
+            if (r.status !== 200) return null;
+            const d = await r.json();
+            if (!d.data) return null;
+            const data = d.data;
+            return {
+                url: `https://reddit.com/user/${u}`,
+                displayName: data.subreddit?.title || '',
+                bio: data.subreddit?.public_description || '',
+                avatar: data.icon_img ? data.icon_img.split('?')[0] : '',
+                created: data.created_utc ? new Date(data.created_utc * 1000).toISOString() : '',
+                extra: {
+                    linkKarma: data.link_karma,
+                    commentKarma: data.comment_karma,
+                    totalKarma: (data.link_karma || 0) + (data.comment_karma || 0),
+                    isGold: data.is_gold,
+                    verified: data.verified
+                }
+            };
+        }
+    },
+    {
+        name: 'Hacker News', cat: 'Developer',
+        fn: async (u) => {
+            const r = await ft(`https://hacker-news.firebaseio.com/v0/user/${u}.json`);
+            if (r.status !== 200) return null;
+            const d = await r.json();
+            if (!d) return null;
+            return {
+                url: `https://news.ycombinator.com/user?id=${u}`,
+                displayName: u,
+                bio: d.about ? stripHTML(d.about) : '',
+                created: d.created ? new Date(d.created * 1000).toISOString() : '',
+                extra: { karma: d.karma, submissions: d.submitted ? d.submitted.length : 0 }
+            };
+        }
+    },
+    {
+        name: 'Keybase', cat: 'Security',
+        fn: async (u) => {
+            const r = await ft(`https://keybase.io/_/api/1.0/user/lookup.json?usernames=${u}`);
+            if (r.status !== 200) return null;
+            const d = await r.json();
+            const t = d.them?.[0];
+            if (!t) return null;
+            const proofs = t.proofs_summary?.all || [];
+            return {
+                url: `https://keybase.io/${u}`,
+                displayName: t.profile?.full_name || '',
+                bio: t.profile?.bio || '',
+                location: t.profile?.location || '',
+                avatar: t.pictures?.primary?.url || '',
+                extra: {
+                    proofs: proofs.map(p => ({ type: p.proof_type, name: p.nametag, url: p.service_url })),
+                    devices: t.devices ? Object.keys(t.devices).length : 0
+                }
+            };
+        }
+    },
+    {
+        name: 'Dev.to', cat: 'Developer',
+        fn: async (u) => {
+            const r = await ft(`https://dev.to/api/users/by_username?url=${u}`);
+            if (r.status !== 200) return null;
+            const d = await r.json();
+            return {
+                url: `https://dev.to/${u}`,
+                displayName: d.name || '',
+                bio: d.summary || '',
+                location: d.location || '',
+                website: d.website_url || '',
+                avatar: d.profile_image || '',
+                created: d.joined_at,
+                extra: { twitterUsername: d.twitter_username, githubUsername: d.github_username }
+            };
+        }
+    },
+    {
+        name: 'Lichess', cat: 'Gaming',
+        fn: async (u) => {
+            const r = await ft(`https://lichess.org/api/user/${u}`, { headers: { 'Accept': 'application/json' }});
+            if (r.status !== 200) return null;
+            const d = await r.json();
+            return {
+                url: `https://lichess.org/@/${u}`,
+                displayName: d.username || '',
+                bio: d.profile?.bio || '',
+                location: d.profile?.country || '',
+                created: d.createdAt ? new Date(d.createdAt).toISOString() : '',
+                extra: {
+                    games: d.count?.all || 0,
+                    playTime: d.playTime?.total ? Math.round(d.playTime.total / 3600) + ' hours' : null,
+                    ratings: d.perfs ? Object.entries(d.perfs).filter(([k,v]) => v.games > 0).map(([k,v]) => `${k}: ${v.rating}`).join(', ') : ''
+                }
+            };
+        }
+    }
+];
+
+async function ft(url, opts={}) { return fetch(url, { ...opts, signal: AbortSignal.timeout(8000) }); }
+
+function stripHTML(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+
+let profileData = null;
+
+async function startProfile() {
+    const username = document.getElementById('usernameInput').value.trim();
+    if (!username || !/^[a-zA-Z0-9_.\-]{1,64}$/.test(username)) {
+        showError('Invalid username. Use letters, numbers, underscores, hyphens, or periods.');
+        return;
+    }
+
+    const btn = document.getElementById('scanBtn');
+    btn.disabled = true; btn.textContent = 'Profiling...';
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('progressArea').style.display = 'block';
+
+    let completed = 0;
+    const profiles = [];
+
+    const promises = PLATFORMS.map(async (p) => {
+        try {
+            const result = await p.fn(username);
+            completed++;
+            document.getElementById('progressText').textContent = `Checking ${p.name}... ${completed}/${PLATFORMS.length}`;
+            document.getElementById('progressFill').style.width = `${(completed/PLATFORMS.length)*100}%`;
+            if (result) {
+                profiles.push({ platform: p.name, category: p.cat, ...result });
+            }
+        } catch(e) {
+            completed++;
+            document.getElementById('progressFill').style.width = `${(completed/PLATFORMS.length)*100}%`;
+        }
+    });
+
+    await Promise.allSettled(promises);
+
+    // Cross-platform analysis
+    const analysis = analyzeProfiles(username, profiles);
+
+    profileData = { username, timestamp: new Date().toISOString(), profiles, analysis };
+    renderResults(profileData);
+
+    document.getElementById('progressArea').style.display = 'none';
+    btn.disabled = false; btn.textContent = 'Profile';
+}
+
+function analyzeProfiles(username, profiles) {
+    const analysis = {
+        names: [],
+        locations: [],
+        bios: [],
+        keywords: [],
+        linkedAccounts: [],
+        themes: [],
+        accountAge: null,
+        platformCategories: {}
+    };
+
+    // Collect data across platforms
+    profiles.forEach(p => {
+        if (p.displayName && p.displayName !== username) analysis.names.push({ name: p.displayName, platform: p.platform });
+        if (p.location) analysis.locations.push({ location: p.location, platform: p.platform });
+        if (p.bio) analysis.bios.push({ bio: p.bio, platform: p.platform });
+        if (p.website) analysis.linkedAccounts.push({ type: 'website', value: p.website, from: p.platform });
+        if (p.company) analysis.linkedAccounts.push({ type: 'company', value: p.company, from: p.platform });
+
+        // Cross-linking from Dev.to
+        if (p.extra?.twitterUsername) analysis.linkedAccounts.push({ type: 'Twitter', value: p.extra.twitterUsername, from: 'Dev.to' });
+        if (p.extra?.githubUsername) analysis.linkedAccounts.push({ type: 'GitHub', value: p.extra.githubUsername, from: 'Dev.to' });
+
+        // Keybase proofs
+        if (p.extra?.proofs) {
+            p.extra.proofs.forEach(proof => {
+                analysis.linkedAccounts.push({ type: proof.type, value: proof.name, from: 'Keybase' });
+            });
+        }
+
+        // Account age
+        if (p.created) {
+            const created = new Date(p.created);
+            if (!analysis.accountAge || created < new Date(analysis.accountAge.date)) {
+                analysis.accountAge = { date: p.created, platform: p.platform };
+            }
+        }
+
+        // Category tracking
+        analysis.platformCategories[p.category] = (analysis.platformCategories[p.category] || 0) + 1;
+    });
+
+    // Keyword extraction from bios
+    const allBioText = analysis.bios.map(b => b.bio).join(' ').toLowerCase();
+    const techKeywords = ['python','javascript','typescript','react','node','go','rust','java','devops','cloud','aws','azure','gcp',
+        'security','infosec','cybersecurity','pentesting','osint','linux','docker','kubernetes','ml','ai','data','backend','frontend',
+        'fullstack','engineer','developer','researcher','analyst','architect','consultant','student','hacker','ctf','bug bounty',
+        'open source','blockchain','web3','defi','crypto','privacy','networking','sysadmin','database','api','microservices'];
+    const foundKeywords = techKeywords.filter(kw => allBioText.includes(kw));
+    analysis.keywords = foundKeywords;
+
+    // Theme identification
+    const themeMap = {
+        'Software Development': ['developer','engineer','fullstack','frontend','backend','architect','programmer','coding'],
+        'Cybersecurity': ['security','infosec','cybersecurity','pentesting','osint','hacker','ctf','bug bounty','vulnerability'],
+        'DevOps & Cloud': ['devops','cloud','aws','azure','gcp','docker','kubernetes','sysadmin','infrastructure'],
+        'Data & AI': ['data','ml','ai','machine learning','data science','analytics','deep learning'],
+        'Open Source': ['open source','contributor','maintainer','foss'],
+    };
+    for (const [theme, keywords] of Object.entries(themeMap)) {
+        if (keywords.some(kw => allBioText.includes(kw))) {
+            analysis.themes.push(theme);
+        }
+    }
+
+    return analysis;
+}
+
+function renderResults(data) {
+    const el = document.getElementById('results');
+    const found = data.profiles.length;
+    const linked = data.analysis.linkedAccounts.length;
+    const keywords = data.analysis.keywords.length;
+    const oldest = data.analysis.accountAge;
+
+    let html = `<div class="stats">
+        <div class="stat-card"><div class="stat-value" style="color:var(--green)">${found}</div><div class="stat-label">Profiles Found</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--blue)">${linked}</div><div class="stat-label">Cross-Links</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--purple)">${keywords}</div><div class="stat-label">Keywords</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--text2);font-size:1rem;">${oldest ? timeSince(oldest.date) : 'N/A'}</div><div class="stat-label">Oldest Account</div></div>
+    </div>`;
+
+    // Cross-platform analysis
+    if (data.analysis.themes.length > 0 || data.analysis.keywords.length > 0 || data.analysis.linkedAccounts.length > 0) {
+        html += '<div class="section"><h2>Cross-Platform Analysis</h2><div class="analysis-grid">';
+
+        // Themes
+        if (data.analysis.themes.length > 0) {
+            html += '<div class="analysis-card"><h4>Identified Themes</h4><ul>';
+            data.analysis.themes.forEach(t => { html += `<li>${esc(t)}</li>`; });
+            html += '</ul></div>';
+        }
+
+        // Keywords
+        if (data.analysis.keywords.length > 0) {
+            html += '<div class="analysis-card"><h4>Bio Keywords</h4><div class="keyword-cloud">';
+            data.analysis.keywords.forEach(kw => { html += `<span class="keyword">${esc(kw)}</span>`; });
+            html += '</div></div>';
+        }
+
+        // Names & locations
+        if (data.analysis.names.length > 0 || data.analysis.locations.length > 0) {
+            html += '<div class="analysis-card"><h4>Identity Correlations</h4><ul>';
+            data.analysis.names.forEach(n => { html += `<li>Name: "${esc(n.name)}" (${esc(n.platform)})</li>`; });
+            data.analysis.locations.forEach(l => { html += `<li>Location: "${esc(l.location)}" (${esc(l.platform)})</li>`; });
+            html += '</ul></div>';
+        }
+
+        // Linked accounts
+        if (data.analysis.linkedAccounts.length > 0) {
+            html += '<div class="analysis-card"><h4>Linked Accounts</h4><ul>';
+            data.analysis.linkedAccounts.forEach(l => { html += `<li>${esc(l.type)}: ${esc(l.value)} (via ${esc(l.from)})</li>`; });
+            html += '</ul></div>';
+        }
+
+        html += '</div></div>';
+    }
+
+    // Individual profiles
+    if (data.profiles.length > 0) {
+        html += '<div class="section"><h2>Profile Details</h2>';
+        data.profiles.forEach(p => {
+            html += `<div class="profile-card">
+                <span class="platform-badge">${esc(p.category)}</span>
+                <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.platform)}</a></h3>`;
+
+            html += '<div class="profile-meta">';
+            if (p.displayName) html += `<div><span class="label">Name: </span>${esc(p.displayName)}</div>`;
+            if (p.location) html += `<div><span class="label">Location: </span>${esc(p.location)}</div>`;
+            if (p.company) html += `<div><span class="label">Company: </span>${esc(p.company)}</div>`;
+            if (p.website) html += `<div><span class="label">Website: </span><a href="${esc(p.website)}" target="_blank">${esc(p.website)}</a></div>`;
+            if (p.followers != null) html += `<div><span class="label">Followers: </span>${p.followers.toLocaleString()}</div>`;
+            if (p.repos != null) html += `<div><span class="label">Repos: </span>${p.repos}</div>`;
+            if (p.created) html += `<div><span class="label">Joined: </span>${new Date(p.created).toLocaleDateString()}</div>`;
+
+            // Platform-specific extras
+            if (p.extra) {
+                if (p.extra.totalKarma != null) html += `<div><span class="label">Karma: </span>${p.extra.totalKarma.toLocaleString()}</div>`;
+                if (p.extra.karma != null && !p.extra.totalKarma) html += `<div><span class="label">Karma: </span>${p.extra.karma.toLocaleString()}</div>`;
+                if (p.extra.submissions) html += `<div><span class="label">Submissions: </span>${p.extra.submissions.toLocaleString()}</div>`;
+                if (p.extra.games) html += `<div><span class="label">Games: </span>${p.extra.games.toLocaleString()}</div>`;
+                if (p.extra.playTime) html += `<div><span class="label">Play Time: </span>${p.extra.playTime}</div>`;
+                if (p.extra.devices) html += `<div><span class="label">Devices: </span>${p.extra.devices}</div>`;
+            }
+            html += '</div>';
+
+            if (p.bio) html += `<div style="margin-top:0.5rem;font-size:0.85rem;color:var(--text2);font-style:italic;">"${esc(p.bio.substring(0, 300))}"</div>`;
+
+            // Keybase proofs
+            if (p.extra?.proofs && p.extra.proofs.length > 0) {
+                html += '<div style="margin-top:0.5rem;font-size:0.8rem;"><strong>Verified Proofs:</strong> ';
+                html += p.extra.proofs.map(pr => `<a href="${esc(pr.url)}" target="_blank">${esc(pr.type)}: ${esc(pr.name)}</a>`).join(', ');
+                html += '</div>';
+            }
+
+            // Lichess ratings
+            if (p.extra?.ratings) {
+                html += `<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text2);"><strong>Ratings:</strong> ${esc(p.extra.ratings)}</div>`;
+            }
+
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+
+    if (data.profiles.length === 0) {
+        html += '<div style="text-align:center;color:var(--text2);padding:3rem;">No profiles found for this username on any of the checked platforms.</div>';
+    }
+
+    html += '<div class="export-actions"><button class="btn-export" onclick="exportJSON()">Export JSON</button></div>';
+
+    el.innerHTML = html;
+    el.style.display = 'block';
+}
+
+function timeSince(dateStr) {
+    const d = new Date(dateStr);
+    const now = new Date();
+    const years = Math.floor((now - d) / (365.25 * 24 * 60 * 60 * 1000));
+    if (years > 0) return years + 'y old';
+    const months = Math.floor((now - d) / (30 * 24 * 60 * 60 * 1000));
+    return months + 'mo old';
+}
+
+function exportJSON() {
+    if (!profileData) return;
+    const blob = new Blob([JSON.stringify(profileData, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `profile_${profileData.username}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+}
+
+function showError(msg) { const el = document.getElementById('error'); el.textContent = msg; el.style.display = 'block'; }
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+document.getElementById('usernameInput').addEventListener('keydown', e => { if (e.key === 'Enter') startProfile(); });
+</script>
+</body>
+</html>
