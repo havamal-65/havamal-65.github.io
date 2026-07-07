@@ -52,9 +52,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .footer{text-align:center;color:var(--text2);font-size:0.75rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
 .error-banner{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:8px;padding:0.8rem;color:var(--red);font-size:0.9rem;margin-bottom:1rem;}
 @media(max-width:640px){.container{padding:1rem;}.stats{grid-template-columns:repeat(2,1fr);}.controls-row{flex-direction:column;}.btn{width:100%;text-align:center;}}
+
+/* --- site nav --- */
+.sitenav{background:#161b22;border-bottom:1px solid #30363d;position:sticky;top:0;z-index:100;}
+.sitenav-inner{max-width:900px;margin:0 auto;padding:0.7rem 2rem;display:flex;align-items:center;gap:1.5rem;}
+.sitenav a{color:#8b949e;text-decoration:none;font-size:0.9rem;transition:color 0.2s;}
+.sitenav a:hover{color:#e6edf3;}
+.sitenav a.active{color:#e6edf3;font-weight:600;}
+.sitenav .brand{color:#e6edf3;font-weight:700;font-size:0.95rem;margin-right:auto;text-decoration:none;}
+.sitenav .brand:hover{color:#58a6ff;}
+@media(max-width:480px){.sitenav-inner{padding:0.7rem 1rem;gap:1rem;}}
 </style>
 </head>
 <body>
+<nav class="sitenav">
+    <div class="sitenav-inner">
+        <a href="/" class="brand">havamal-65</a>
+        <a href="/">Home</a>
+        <a href="/tools/" class="active">OSINT Tools</a>
+        <a href="/flashcards/">Flashcards</a>
+        <a href="https://github.com/havamal-65" target="_blank" rel="noopener">GitHub</a>
+    </div>
+</nav>
+
 <div class="container">
     <a href="index.html" class="back">&larr; All Tools</a>
     <div class="header">
