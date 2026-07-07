@@ -1,912 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flashcards</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
-
-        h1 {
-            color: white;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-
-        .container {
-            width: 100%;
-            max-width: 800px;
-        }
-
-        /* Input Section */
-        .input-section {
-            background: white;
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-
-        .input-section h2 {
-            color: #333;
-            margin-bottom: 12px;
-            font-size: 1.2rem;
-        }
-
-        .input-section p {
-            color: #666;
-            font-size: 0.9rem;
-            margin-bottom: 16px;
-        }
-
-        textarea {
-            width: 100%;
-            height: 150px;
-            padding: 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-family: inherit;
-            resize: vertical;
-            transition: border-color 0.3s ease;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 14px 32px;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 12px;
-            cursor: pointer;
-            margin-top: 16px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        /* Flashcard Section */
-        .flashcard-section {
-            display: none;
-        }
-
-        .flashcard-section.active {
-            display: block;
-        }
-
-        .progress {
-            color: white;
-            text-align: center;
-            margin-bottom: 16px;
-            font-size: 1.1rem;
-            font-weight: 500;
-        }
-
-        .card-container {
-            perspective: 1000px;
-            height: 300px;
-            margin-bottom: 24px;
-        }
-
-        .card {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-        }
-
-        .card.flipped {
-            transform: rotateY(180deg);
-        }
-
-        .card-face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 32px;
-            border-radius: 20px;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
-            font-size: 1.5rem;
-            text-align: center;
-            line-height: 1.5;
-        }
-
-        .card-front {
-            background: white;
-            color: #333;
-        }
-
-        .card-back {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            transform: rotateY(180deg);
-        }
-
-        /* Navigation */
-        .navigation {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .nav-btn {
-            background: white;
-            border: none;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .nav-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-        }
-
-        .nav-btn:active {
-            transform: scale(0.95);
-        }
-
-        .nav-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .nav-btn:disabled:hover {
-            transform: none;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        }
-
-        /* Controls Info */
-        .controls-info {
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 12px;
-            padding: 16px 24px;
-            color: white;
-            text-align: center;
-        }
-
-        .controls-info span {
-            margin: 0 16px;
-            font-size: 0.9rem;
-        }
-
-        .key {
-            background: rgba(255,255,255,0.25);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: 600;
-        }
-
-        /* Back button */
-        .back-btn {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 2px solid rgba(255,255,255,0.3);
-            padding: 10px 24px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: all 0.2s ease;
-        }
-
-        .back-btn:hover {
-            background: rgba(255,255,255,0.3);
-            border-color: rgba(255,255,255,0.5);
-        }
-
-        /* Shuffle button */
-        .shuffle-btn {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 2px solid rgba(255,255,255,0.3);
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.2rem;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .shuffle-btn:hover {
-            background: rgba(255,255,255,0.3);
-            transform: rotate(180deg);
-        }
-
-        /* Save/Resume buttons */
-        .save-btn {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 20px;
-            margin-left: 10px;
-            transition: all 0.2s ease;
-        }
-
-        .save-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
-        }
-
-        .resume-section {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 2px solid #e0e0e0;
-        }
-
-        .resume-section h3 {
-            color: #333;
-            font-size: 1rem;
-            margin-bottom: 12px;
-        }
-
-        .resume-info {
-            color: #666;
-            font-size: 0.85rem;
-            margin-bottom: 12px;
-        }
-
-        .resume-btn {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
-            border: none;
-            padding: 12px 28px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-right: 10px;
-        }
-
-        .resume-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
-        }
-
-        .clear-btn {
-            background: transparent;
-            color: #999;
-            border: 1px solid #ddd;
-            padding: 12px 20px;
-            font-size: 0.85rem;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .clear-btn:hover {
-            background: #fee;
-            color: #c00;
-            border-color: #fcc;
-        }
-
-        .save-indicator {
-            display: inline-block;
-            color: #38ef7d;
-            font-size: 0.85rem;
-            margin-left: 10px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .save-indicator.show {
-            opacity: 1;
-        }
-
-        /* Deck Manager */
-        .saved-decks-section {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 2px solid #e0e0e0;
-        }
-
-        .saved-decks-section h3 {
-            color: #333;
-            font-size: 1rem;
-            margin-bottom: 12px;
-        }
-
-        .deck-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .deck-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #f8f9fa;
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 12px 16px;
-            transition: all 0.2s ease;
-        }
-
-        .deck-item:hover {
-            border-color: #667eea;
-            background: #f0f2ff;
-        }
-
-        .deck-info {
-            flex: 1;
-        }
-
-        .deck-name {
-            font-weight: 600;
-            color: #333;
-            font-size: 0.95rem;
-        }
-
-        .deck-meta {
-            color: #888;
-            font-size: 0.8rem;
-            margin-top: 4px;
-        }
-
-        .deck-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .deck-actions button {
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .load-deck-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-        }
-
-        .load-deck-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-        }
-
-        .delete-deck-btn {
-            background: transparent;
-            color: #999;
-            border: 1px solid #ddd;
-        }
-
-        .delete-deck-btn:hover {
-            background: #fee;
-            color: #c00;
-            border-color: #fcc;
-        }
-
-        /* Save Modal */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.5);
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal {
-            background: white;
-            border-radius: 16px;
-            padding: 24px;
-            width: 90%;
-            max-width: 400px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-
-        .modal h3 {
-            color: #333;
-            margin-bottom: 16px;
-        }
-
-        .modal input[type="text"] {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 1rem;
-            margin-bottom: 16px;
-            transition: border-color 0.3s ease;
-        }
-
-        .modal input[type="text"]:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
-        .modal-cancel {
-            background: transparent;
-            color: #666;
-            border: 1px solid #ddd;
-            padding: 10px 20px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
-
-        .modal-save {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .modal-save:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
-        }
-
-        .current-deck-name {
-            color: rgba(255,255,255,0.9);
-            text-align: center;
-            font-size: 0.9rem;
-            margin-bottom: 8px;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .card-container {
-                height: 250px;
-            }
-
-            .card-face {
-                font-size: 1.2rem;
-                padding: 24px;
-            }
-
-            .controls-info span {
-                display: block;
-                margin: 8px 0;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evan — Projects &amp; Tools</title>
+<meta name="description" content="Portfolio of web tools and open-source projects: OSINT security tools, MCP servers, hardware design, and simulations.">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--card:#1c2333;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--green:#3fb950;--blue:#58a6ff;--purple:#bc8cff;--yellow:#d29922;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;}
+.nav-inner{max-width:900px;margin:0 auto;padding:0.7rem 2rem;display:flex;align-items:center;gap:1.5rem;}
+.nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s;}
+.nav a:hover{color:var(--text);}
+.nav a.active{color:var(--text);font-weight:600;}
+.nav .brand{color:var(--text);font-weight:700;font-size:0.95rem;margin-right:auto;}
+.nav .brand:hover{color:var(--blue);}
+.container{max-width:900px;margin:0 auto;padding:2rem;}
+.hero{text-align:center;padding:3.5rem 0 2rem;}
+.hero h1{font-size:2.4rem;font-weight:700;margin-bottom:0.6rem;}
+.hero h1 .accent{color:var(--blue);}
+.hero p{color:var(--text2);font-size:1.05rem;max-width:620px;margin:0 auto;line-height:1.6;}
+.hero .links{margin-top:1.2rem;}
+.hero .links a{color:var(--blue);text-decoration:none;font-size:0.9rem;margin:0 0.6rem;}
+.hero .links a:hover{text-decoration:underline;}
+.section-title{font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin:2.5rem 0 1rem;border-bottom:1px solid var(--border);padding-bottom:0.5rem;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:1.25rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.75rem;text-decoration:none;color:var(--text);transition:border-color 0.2s,transform 0.2s;display:block;}
+.card:hover{border-color:var(--blue);transform:translateY(-2px);}
+.card h2{font-size:1.2rem;margin-bottom:0.5rem;color:var(--blue);}
+.card .tag{display:inline-block;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:0.15rem 0.5rem;font-size:0.7rem;margin-right:0.3rem;margin-bottom:0.5rem;}
+.card p{color:var(--text2);font-size:0.9rem;line-height:1.5;margin-top:0.5rem;}
+.card .arrow{float:right;color:var(--blue);font-size:1.2rem;margin-top:-1.5rem;}
+.card.ext h2::after{content:" \2197";font-size:0.85rem;color:var(--text2);}
+.footer{text-align:center;color:var(--text2);font-size:0.75rem;margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border);}
+@media(max-width:480px){.grid{grid-template-columns:1fr;}.container{padding:1rem;}.nav-inner{padding:0.7rem 1rem;gap:1rem;}}
+</style>
 </head>
 <body>
-    <h1>Flashcards</h1>
-    <a href="tools/index.html" style="color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.85rem;margin-bottom:12px;display:inline-block;padding:6px 16px;border:1px solid rgba(255,255,255,0.25);border-radius:8px;transition:all 0.2s;">OSINT Security Tools &rarr;</a>
+<nav class="nav">
+    <div class="nav-inner">
+        <a href="/" class="brand">havamal-65</a>
+        <a href="/" class="active">Home</a>
+        <a href="/tools/">OSINT Tools</a>
+        <a href="/flashcards/">Flashcards</a>
+        <a href="https://github.com/havamal-65" target="_blank" rel="noopener">GitHub</a>
+    </div>
+</nav>
 
-    <div class="container">
-        <!-- Input Section -->
-        <div class="input-section" id="inputSection">
-            <h2>Enter Your Flashcards</h2>
-            <p>Enter one flashcard per line in the format: <strong>term : definition</strong></p>
-            <textarea id="cardInput" placeholder="Example:
-Photosynthesis : The process by which plants convert sunlight into energy
-Mitochondria : The powerhouse of the cell
-DNA : Deoxyribonucleic acid, carries genetic information"></textarea>
-            <button class="btn" onclick="createCards()">Create Flashcards</button>
-
-            <!-- Saved Decks Section -->
-            <div class="saved-decks-section" id="savedDecksSection" style="display: none;">
-                <h3>Your Saved Decks</h3>
-                <div class="deck-list" id="deckList"></div>
-            </div>
-        </div>
-
-        <!-- Save Modal -->
-        <div class="modal-overlay" id="saveModal">
-            <div class="modal">
-                <h3>Save Deck</h3>
-                <input type="text" id="deckNameInput" placeholder="Enter deck name (e.g., Biology, Spanish)">
-                <div class="modal-actions">
-                    <button class="modal-cancel" onclick="closeSaveModal()">Cancel</button>
-                    <button class="modal-save" onclick="confirmSaveDeck()">Save</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Flashcard Section -->
-        <div class="flashcard-section" id="flashcardSection">
-            <div class="current-deck-name" id="currentDeckName"></div>
-            <div class="progress" id="progress">Card 1 of 10</div>
-
-            <div class="card-container">
-                <div class="card" id="card" onclick="flipCard()">
-                    <div class="card-face card-front" id="cardFront">
-                        Term
-                    </div>
-                    <div class="card-face card-back" id="cardBack">
-                        Definition
-                    </div>
-                </div>
-            </div>
-
-            <div class="navigation">
-                <button class="nav-btn" id="prevBtn" onclick="prevCard()">←</button>
-                <button class="shuffle-btn" onclick="shuffleCards()" title="Shuffle cards">🔀</button>
-                <button class="nav-btn" id="nextBtn" onclick="nextCard()">→</button>
-            </div>
-
-            <div class="controls-info">
-                <span><span class="key">Space</span> Flip card</span>
-                <span><span class="key">←</span> Previous</span>
-                <span><span class="key">→</span> Next</span>
-            </div>
-
-            <center>
-                <button class="back-btn" onclick="goBack()">← Back to Edit</button>
-                <button class="save-btn" onclick="openSaveModal()">Save Deck</button>
-                <span class="save-indicator" id="saveIndicator">✓ Saved!</span>
-            </center>
+<div class="container">
+    <div class="hero">
+        <h1>Hi, I'm <span class="accent">Evan</span></h1>
+        <p>I build tools at the intersection of AI, security, and hardware &mdash; MCP servers, OSINT utilities, PCB design automation, and simulations. Everything here runs in your browser or lives as open source on GitHub.</p>
+        <div class="links">
+            <a href="https://github.com/havamal-65" target="_blank" rel="noopener">github.com/havamal-65</a>
         </div>
     </div>
 
-    <script>
-        let cards = [];
-        let currentIndex = 0;
-        let isFlipped = false;
-        let originalInput = '';
-        let currentDeckName = '';
+    <div class="section-title">Live on this site</div>
+    <div class="grid">
+        <a href="/tools/" class="card">
+            <h2>OSINT Security Tools</h2>
+            <span class="tag">OSINT</span><span class="tag">Threat Intel</span><span class="tag">4 tools</span>
+            <p>Browser-based defensive security suite: username reconnaissance across 39 platforms, domain infrastructure investigation, threat intel aggregation from 18+ sources, and cross-platform profile analysis.</p>
+            <span class="arrow">&rarr;</span>
+        </a>
 
-        const STORAGE_KEY = 'flashcards_decks';
+        <a href="/flashcards/" class="card">
+            <h2>Flashcards</h2>
+            <span class="tag">Study Tool</span><span class="tag">Web App</span>
+            <p>Paste in your study material and drill it as interactive flashcards. Lightweight, no accounts, runs entirely in the browser.</p>
+            <span class="arrow">&rarr;</span>
+        </a>
+    </div>
 
-        function createCards() {
-            const input = document.getElementById('cardInput').value.trim();
-            if (!input) {
-                alert('Please enter some flashcards!');
-                return;
-            }
+    <div class="section-title">Open source on GitHub</div>
+    <div class="grid">
+        <a href="https://github.com/havamal-65/KiCad-MCP" class="card ext" target="_blank" rel="noopener">
+            <h2>KiCad-MCP</h2>
+            <span class="tag">MCP Server</span><span class="tag">Python</span><span class="tag">Hardware</span>
+            <p>Model Context Protocol server that lets AI assistants drive KiCad for electronic design &mdash; 100+ tools spanning schematic, PCB layout, routing, and manufacturing outputs.</p>
+        </a>
 
-            const lines = input.split('\n').filter(line => line.trim());
-            cards = [];
+        <a href="https://github.com/havamal-65/Gmail-Manager-MCP" class="card ext" target="_blank" rel="noopener">
+            <h2>Gmail-Manager-MCP</h2>
+            <span class="tag">MCP Server</span><span class="tag">Automation</span>
+            <p>MCP server for AI-driven inbox management &mdash; search, triage, label, and organize Gmail through natural language.</p>
+        </a>
 
-            for (const line of lines) {
-                const separatorIndex = line.indexOf(':');
-                if (separatorIndex !== -1) {
-                    const term = line.substring(0, separatorIndex).trim();
-                    const definition = line.substring(separatorIndex + 1).trim();
-                    if (term && definition) {
-                        cards.push({ term, definition });
-                    }
-                }
-            }
+        <a href="https://github.com/havamal-65/Temporal-Spatial-Memory" class="card ext" target="_blank" rel="noopener">
+            <h2>Temporal-Spatial-Memory</h2>
+            <span class="tag">AI Research</span><span class="tag">Databases</span>
+            <p>Experimental memory architecture for LLMs organizing knowledge along temporal and spatial dimensions instead of flat vector similarity.</p>
+        </a>
 
-            if (cards.length === 0) {
-                alert('No valid flashcards found. Please use the format: term : definition');
-                return;
-            }
+        <a href="https://github.com/havamal-65/Stoplight" class="card ext" target="_blank" rel="noopener">
+            <h2>Stoplight</h2>
+            <span class="tag">Three.js</span><span class="tag">Simulation</span>
+            <p>3D city traffic simulation with signal timing logic, built with Three.js.</p>
+        </a>
 
-            originalInput = input;
-            currentIndex = 0;
-            currentDeckName = '';
-            isFlipped = false;
-            showFlashcardSection();
-            updateCard();
-        }
+        <a href="https://github.com/havamal-65/Cybersecurity-Projects" class="card ext" target="_blank" rel="noopener">
+            <h2>Cybersecurity-Projects</h2>
+            <span class="tag">Python</span><span class="tag">OSINT</span>
+            <p>Full-featured Python versions of the OSINT tools on this site, with additional capabilities beyond the browser builds.</p>
+        </a>
 
-        function showFlashcardSection() {
-            document.getElementById('inputSection').style.display = 'none';
-            document.getElementById('flashcardSection').classList.add('active');
-            updateDeckNameDisplay();
-        }
+        <a href="https://github.com/havamal-65/Governance-Plugins" class="card ext" target="_blank" rel="noopener">
+            <h2>Governance-Plugins</h2>
+            <span class="tag">AI Tooling</span><span class="tag">Plugins</span>
+            <p>Plugins for adding governance and guardrails to AI-assisted development workflows.</p>
+        </a>
+    </div>
 
-        function goBack() {
-            document.getElementById('inputSection').style.display = 'block';
-            document.getElementById('flashcardSection').classList.remove('active');
-            renderSavedDecks();
-        }
-
-        function updateCard() {
-            const card = cards[currentIndex];
-            document.getElementById('cardFront').textContent = card.term;
-            document.getElementById('cardBack').textContent = card.definition;
-            document.getElementById('progress').textContent = `Card ${currentIndex + 1} of ${cards.length}`;
-
-            isFlipped = false;
-            document.getElementById('card').classList.remove('flipped');
-
-            document.getElementById('prevBtn').disabled = currentIndex === 0;
-            document.getElementById('nextBtn').disabled = currentIndex === cards.length - 1;
-        }
-
-        function updateDeckNameDisplay() {
-            const el = document.getElementById('currentDeckName');
-            if (currentDeckName) {
-                el.textContent = currentDeckName;
-                el.style.display = 'block';
-            } else {
-                el.style.display = 'none';
-            }
-        }
-
-        function flipCard() {
-            isFlipped = !isFlipped;
-            document.getElementById('card').classList.toggle('flipped');
-        }
-
-        function nextCard() {
-            if (currentIndex < cards.length - 1) {
-                currentIndex++;
-                updateCard();
-            }
-        }
-
-        function prevCard() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                updateCard();
-            }
-        }
-
-        function shuffleCards() {
-            for (let i = cards.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [cards[i], cards[j]] = [cards[j], cards[i]];
-            }
-            currentIndex = 0;
-            updateCard();
-        }
-
-        // Keyboard controls
-        document.addEventListener('keydown', (e) => {
-            if (document.getElementById('saveModal').classList.contains('active')) {
-                if (e.code === 'Escape') {
-                    closeSaveModal();
-                } else if (e.code === 'Enter') {
-                    confirmSaveDeck();
-                }
-                return;
-            }
-
-            if (!document.getElementById('flashcardSection').classList.contains('active')) {
-                return;
-            }
-
-            switch(e.code) {
-                case 'Space':
-                    e.preventDefault();
-                    flipCard();
-                    break;
-                case 'ArrowRight':
-                    e.preventDefault();
-                    nextCard();
-                    break;
-                case 'ArrowLeft':
-                    e.preventDefault();
-                    prevCard();
-                    break;
-            }
-        });
-
-        // Multi-deck Storage Functions
-        function getAllDecks() {
-            try {
-                const data = localStorage.getItem(STORAGE_KEY);
-                return data ? JSON.parse(data) : {};
-            } catch (e) {
-                console.error('Error reading decks:', e);
-                return {};
-            }
-        }
-
-        function saveAllDecks(decks) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(decks));
-                return true;
-            } catch (e) {
-                alert('Unable to save. Your browser may not support local storage.');
-                return false;
-            }
-        }
-
-        // Save Modal Functions
-        function openSaveModal() {
-            const modal = document.getElementById('saveModal');
-            const input = document.getElementById('deckNameInput');
-            input.value = currentDeckName || '';
-            modal.classList.add('active');
-            input.focus();
-        }
-
-        function closeSaveModal() {
-            document.getElementById('saveModal').classList.remove('active');
-        }
-
-        function confirmSaveDeck() {
-            const nameInput = document.getElementById('deckNameInput');
-            const name = nameInput.value.trim();
-
-            if (!name) {
-                alert('Please enter a deck name.');
-                nameInput.focus();
-                return;
-            }
-
-            const decks = getAllDecks();
-            decks[name] = {
-                cards: cards,
-                currentIndex: currentIndex,
-                originalInput: originalInput,
-                savedAt: new Date().toISOString()
-            };
-
-            if (saveAllDecks(decks)) {
-                currentDeckName = name;
-                updateDeckNameDisplay();
-                closeSaveModal();
-                showSaveIndicator();
-            }
-        }
-
-        function showSaveIndicator() {
-            const indicator = document.getElementById('saveIndicator');
-            indicator.classList.add('show');
-            setTimeout(() => {
-                indicator.classList.remove('show');
-            }, 2000);
-        }
-
-        function loadDeck(name) {
-            const decks = getAllDecks();
-            const deck = decks[name];
-
-            if (!deck) {
-                alert('Deck not found.');
-                return;
-            }
-
-            cards = deck.cards;
-            currentIndex = deck.currentIndex;
-            originalInput = deck.originalInput;
-            currentDeckName = name;
-            isFlipped = false;
-
-            document.getElementById('cardInput').value = originalInput;
-            showFlashcardSection();
-            updateCard();
-        }
-
-        function deleteDeck(name) {
-            if (!confirm(`Delete "${name}"?`)) {
-                return;
-            }
-
-            const decks = getAllDecks();
-            delete decks[name];
-            saveAllDecks(decks);
-            renderSavedDecks();
-        }
-
-        function renderSavedDecks() {
-            const decks = getAllDecks();
-            const deckNames = Object.keys(decks);
-            const section = document.getElementById('savedDecksSection');
-            const list = document.getElementById('deckList');
-
-            if (deckNames.length === 0) {
-                section.style.display = 'none';
-                return;
-            }
-
-            section.style.display = 'block';
-            list.innerHTML = '';
-
-            deckNames.sort((a, b) => {
-                return new Date(decks[b].savedAt) - new Date(decks[a].savedAt);
-            });
-
-            for (const name of deckNames) {
-                const deck = decks[name];
-                const item = document.createElement('div');
-                item.className = 'deck-item';
-
-                const cardCount = deck.cards.length;
-                const position = deck.currentIndex + 1;
-                const savedDate = new Date(deck.savedAt);
-
-                item.innerHTML = `
-                    <div class="deck-info">
-                        <div class="deck-name">${escapeHtml(name)}</div>
-                        <div class="deck-meta">${cardCount} cards · Position ${position}/${cardCount} · ${formatDate(savedDate)}</div>
-                    </div>
-                    <div class="deck-actions">
-                        <button class="load-deck-btn" onclick="loadDeck('${escapeHtml(name)}')">Load</button>
-                        <button class="delete-deck-btn" onclick="deleteDeck('${escapeHtml(name)}')">Delete</button>
-                    </div>
-                `;
-
-                list.appendChild(item);
-            }
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function formatDate(date) {
-            const now = new Date();
-            const diff = now - date;
-            const minutes = Math.floor(diff / 60000);
-            const hours = Math.floor(diff / 3600000);
-            const days = Math.floor(diff / 86400000);
-
-            if (minutes < 1) return 'just now';
-            if (minutes < 60) return `${minutes}m ago`;
-            if (hours < 24) return `${hours}h ago`;
-            if (days < 7) return `${days}d ago`;
-            return date.toLocaleDateString();
-        }
-
-        // Initialize on page load
-        renderSavedDecks();
-    </script>
+    <div class="footer">
+        <p>Built by Evan &mdash; <a href="https://github.com/havamal-65" target="_blank" rel="noopener" style="color:var(--text2);">havamal-65</a></p>
+    </div>
+</div>
 </body>
 </html>
